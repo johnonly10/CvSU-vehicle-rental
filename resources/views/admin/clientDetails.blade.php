@@ -1,0 +1,160 @@
+@extends('layouts.myapp')
+@section('content')
+    <div class="mx-auto max-w-screen-xl">
+
+        @if(session('success'))
+            <div class="mb-4 p-4 text-green-700 bg-green-100 rounded">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        <!-- Validation Errors -->
+        @if ($errors->any())
+            <div class="mb-4 p-4 text-red-700 bg-red-100 rounded">
+                <ul class="list-disc pl-5">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <div class="bg-white rounded-md p-6 flex md:flex-row flex-col my-12">
+            <div class="md:w-1/4 md:border-r border-gray-900 flex flex-col gap-8">
+                <div class="flex justify-center">
+                    <img loading="lazy" class="w-[150px]" 
+                        src="{{ $user->avatar ? asset($user->avatar) : asset('images/avatars/default.png') }}" 
+                        alt="{{ $user->name }}">
+                </div>
+                <div class="text-center md:text-start">
+                    <h2 class="text-lg font-medium text-gray-900"><span
+                            class="text-lg font-car font-normal text-gray-500">Name:
+                        </span>{{ $user->name }}</h2>
+                    <h2 class="text-lg font-medium text-gray-900"><span
+                            class="text-lg font-car font-normal text-gray-500">Email:
+                        </span>{{ $user->email }}</h2>
+
+                        <h2 class="text-lg font-medium text-gray-900"><span
+                            class="text-lg font-car font-normal text-gray-500">Phone:
+                        </span>{{ Auth::user()->phone ?? 'N/A' }}</h2>
+
+                    {{-- <h2 class="text-lg font-medium text-green-600"><span
+                            class="text-lg font-car font-normal text-gray-500">Active
+                            Reservations: </span>{{ $user->reservations->where('status', 'Active')->count() }}</h2>
+                    <h2 class="text-lg font-medium text-yellow-300"><span
+                            class="text-lg font-car font-normal text-gray-500">Pending
+                            Reservations: </span>{{ $user->reservations->where('status', 'Pending')->count() }}</h2>
+                    <h2 class="text-lg font-medium text-black"><span
+                            class="text-lg font-car font-normal text-gray-500">Ended
+                            Reservations: </span>{{ $user->reservations->where('status', 'Ended')->count() }}</h2>
+                    <h2 class="text-lg font-medium text-red-600"><span
+                            class="text-lg font-car font-normal text-gray-500">Canceled
+                            Reservations: </span>{{ $user->reservations->where('status', 'Canceled')->count() }}</h2>
+                    <h2 class="text-lg font-medium text-pr-400"><span
+                            class="text-lg font-car font-normal text-gray-500">Total
+                            Reservations: </span>{{ $user->reservations->count() }}</h2> --}}
+
+                    {{-- <div class="mt-6">
+                        <a href="{{ route('profile.edit') }}" class="inline-block px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
+                            EDIT PROFILE
+                        </a>
+                    </div> --}}
+                </div>
+            </div>
+
+            <div class="md:w-3/4 mt-8 md:mt-0">
+                @forelse ($user->reservations as $reservation)
+                    <div class="flex justify-center md:m-6 mb-4 rounded-lg bg-gray-200">
+                        <div class="w-[350px] h-[250px] overflow-hidden p-1 hidden md:block m-3 rounded-md">
+                            <img loading="lazy" class="w-full h-full object-cover overflow-hidden rounded-md"
+                                src="{{ $reservation->car->image }}" alt="">
+                        </div>
+                        <div class="m-3 p-1 md:w-[500px]">
+                            <h2 class="mt-2 font-car text-gray-800 text-2xl font-medium">{{ $reservation->car->brand }}
+                                {{ $reservation->car->model }} {{ $reservation->car->engine }}</h2>
+                            <div class="mt-4 flex justify-start md:gap-10 gap-5">
+                                <div class="flex gap-2 items-center">
+                                    <p class="text-lg font-medium">From: </p>
+                                    <p class="text-pr-600 font-semibold text-lg">
+                                        {{ Carbon\Carbon::parse($reservation->start_date)->format('y-m-d') }}</p>
+                                </div>
+                                <div class="flex gap-2 items-center">
+                                    <p class="text-lg font-medium">To: </p>
+                                    <p class="text-pr-600 font-semibold text-lg">
+                                        {{ Carbon\Carbon::parse($reservation->end_date)->format('y-m-d') }}</p>
+                                </div>
+                                <div class="flex gap-2 items-center">
+                                    <p class="text-lg font-medium">Price: </p>
+                                    <p class="text-pr-600 font-semibold text-lg">₱{{ $reservation->payment->total ?? '0.00' }}</p>
+                                </div>
+                            </div>
+
+                            <div class="mt-8 flex justify-start md:gap-16 gap-6">
+                                <div class="flex md:gap-2 items-center">
+                                    <p class="text-lg font-medium">Payment: </p>
+                                    <div class="px-4 py-3 text-sm">
+                                        @if ($reservation->payment)
+                                            @switch($reservation->payment->status)
+                                                @case('Pending')
+                                                    <span class="p-2 text-white rounded-md bg-yellow-300">{{ $reservation->payment->status }}</span>
+                                                    @break
+                                                @case('Paid')
+                                                    <span class="p-2 text-white rounded-md bg-green-500 px-5">{{ $reservation->payment->status }}</span>
+                                                    @break
+                                                @case('Canceled')
+                                                    <span class="p-2 text-white rounded-md bg-red-500">{{ $reservation->payment->status }}</span>
+                                                    @break
+                                                @default
+                                                    <span class="p-2 text-gray-700 rounded-md bg-gray-200">{{ $reservation->payment->status }}</span>
+                                            @endswitch
+                                        @else
+                                            <span class="p-2 text-gray-700 rounded-md bg-gray-200">No Payment</span>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <div class="flex gap-2 items-center">
+                                    <p class="text-lg font-medium">Reservation: </p>
+                                    <div class="px-4 py-3 text-sm">
+                                        @switch($reservation->status)
+                                            @case('Pending')
+                                                <span class="p-2 text-white rounded-md bg-yellow-300">{{ $reservation->status }}</span>
+                                                @break
+                                            @case('Active')
+                                                <span class="p-2 text-white rounded-md bg-green-500">{{ $reservation->status }}</span>
+                                                @break
+                                            @case('Ended')
+                                                <span class="p-2 text-white rounded-md bg-black">{{ $reservation->status }}</span>
+                                                @break
+                                            @case('Canceled')
+                                                <span class="p-2 text-white rounded-md bg-red-500">{{ $reservation->status }}</span>
+                                                @break
+                                            @default
+                                                <span class="p-2 text-gray-700 rounded-md bg-gray-200">{{ $reservation->status }}</span>
+                                        @endswitch
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="w-[350px] h-[250px] overflow-hidden p-1 md:hidden mx-auto mt-3 rounded-md">
+                                <img loading="lazy" class="w-full h-full object-cover overflow-hidden rounded-md"
+                                    src="{{ $reservation->car->image }}" alt="">
+                            </div>
+
+                            {{-- <div class="mt-8 text-center w-full px-2">
+                                <a href="{{ route('invoice', ['reservation' => $reservation->id]) }}">
+                                    <button class="bg-pr-400 p-3 text-white font-bold hover:bg-black w-full rounded-md">
+                                        Get Reservation Invoice</button>
+                                </a>
+                            </div> --}}
+                        </div>
+                    </div>
+                @empty
+                    <div class="h-full w-full flex justify-center items-center">
+                        <h2 class="font-medium text-2xl">There are no reservations yet</h2>
+                    </div>
+                @endforelse
+            </div>
+        </div>
+    </div>
+@endsection
